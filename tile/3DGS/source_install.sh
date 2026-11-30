@@ -2,7 +2,6 @@
 #author:rangapv@yahoo.com
 #14-08-2026
 
-
 compatability() {
 
 cmp1=`python3 -c "import torch; print(torch.version.cuda)"`
@@ -70,7 +69,6 @@ if [[ ! -d "~/sample1" ]]
 then
 si3=`mkdir ~/sample1;cd ~/sample1;git init;git pull https://github.com/nerfstudio-project/gsplat.git;git submodule update --init --recursive`
 fi
-
 }
 
 #TEST:
@@ -89,13 +87,12 @@ si5=`cd ~/sample1/examples;bash benchmarks/basic.sh`
 else
 	echo "gsplat missing utlities library..hint do a recursive PUll and try again"
 fi
-
 }
 
 compatability
 
-#wheel_install
+wheel_install
 
-#system_ins
+system_ins
 
 #gsplat_test
