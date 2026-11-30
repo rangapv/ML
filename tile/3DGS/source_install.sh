@@ -2,6 +2,28 @@
 #author:rangapv@yahoo.com
 #14-08-2026
 
+
+compatability() {
+
+cmp1=`python3 -c "import torch; print(torch.version.cuda)"`
+cmp1s="$?"
+#echo "Python CUDA verison is $cmp1"
+
+cmp2=`nvcc --version | grep "release" | awk '{split($0,a,",");split(a[2],b," ");print b[2]}'`
+#echo "The CUDA version installed in this Box is $cmp2"
+
+cmp1mv=`echo "$cmp1" | awk '{split($0,a,".");print a[1]}'`
+cmp2mv=`echo "$cmp2" | awk '{split($0,a,".");print a[1]}'`
+
+if [[ "$cmp1mv" == "$cmp2mv" ]]
+then
+	echo "Both Pytorch and CUDA compiler are compatible CUDA major verison $cmp1mv"
+	echo "Proceeding with other Installs"
+else
+	echo "Non-compatible CUDA major verison Pytorch $cmp1mv and CUDA major version $cmp2mv"
+fi
+}
+
 wheel_install(){
 
 wi1=`pip3 install --pre torch==2.13.0 torchvision==0.28.0`
@@ -55,7 +77,7 @@ fi
 
 gsplat_test () {
 
-si4=`cd ~/sample1;python3 -c "import gsplat; print(gsplat.__file__); from gsplat import color_correct; print('ok')"`
+si4=`cd ~/sample1;export MAX_JOBS=2;python3 -c "import gsplat; print(gsplat.__file__); from gsplat import color_correct; print('ok')"`
 si4s="$?"
 
 if [[ "$si4s" == "0" ]] 
@@ -70,8 +92,10 @@ fi
 
 }
 
-wheel_install
+compatability
 
-system_ins
+#wheel_install
+
+#system_ins
 
 #gsplat_test
