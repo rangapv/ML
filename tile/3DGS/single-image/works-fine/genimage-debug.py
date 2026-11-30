@@ -15,7 +15,7 @@ from PIL import Image
 from torch import Tensor, optim
 
 from gsplat import rasterization, rasterization_2dgs
-
+from gsplat.cuda._torch_impl import _quat_to_rotmat
 
 class SimpleTrainer:
     """Trains random gaussians to fit an image."""
@@ -73,10 +73,20 @@ class SimpleTrainer:
         ) 
         print ("the rotation matrix is ")
         print (R)
+        R = R.reshape(self.quats.shape[:-1] + (3, 3))
+        print (f'R shape is {R.shape}')
+        #R.reshape(-1, 3, 3)
+        R_gsplat = _quat_to_rotmat(self.quats)
+        print(R.shape, R_gsplat.shape)
+        print ("gsplat vrsion of raation matrix internal lib call")
+        print (f'R_gsplat shape is {R_gsplat.shape}')
+        print (R_gsplat)
+        print(torch.allclose(R, R_gsplat, atol=1e-6)) 
+
         
-        I = torch.eye(3, device=R.device)
-        print(torch.allclose(R @ R.transpose(-1, -2), I.expand_as(R), atol=1e-5))  # orthogonal
-        print(torch.allclose(torch.det(R), torch.ones(R.shape[0], device=R.device), atol=1e-5))  # det = +1
+        #I = torch.eye(3, device=R.device)
+        #print(torch.allclose(R @ R.transpose(-1, -2), I.expand_as(R), atol=1e-5))  # orthogonal
+        #print(torch.allclose(torch.det(R), torch.ones(R.shape[0], device=R.device), atol=1e-5))  # det = +1
 
         self.viewmat = torch.tensor(
             [
